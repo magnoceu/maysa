@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Segurança do Paciente na UTI — Maysa</title>
+<style>
+:root{
+  --navy:#071422;--navy-2:#0c1f33;--teal:#0D9488;--teal-2:#14b8a6;--blue:#2563EB;--green:#16A34A;--amber:#D97706;--red:#DC2626;--purple:#7C3AED;--white:#fff;--slate:#1e293b;--muted:#5f7086;--soft:#f6f9fc;--border:#dde6ee;--shadow:0 18px 45px rgba(7,20,34,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#020817;color:var(--slate);font-family:Inter,Segoe UI,Arial,sans-serif}
+body{user-select:none}
+.stage{position:relative;width:100vw;height:100vh;overflow:hidden;background:#020817}
+.slide{position:absolute;inset:0;display:none;overflow:hidden;background:var(--white)}
+.slide.active{display:block;animation:fade .34s ease}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.progress{position:fixed;top:0;left:0;height:7px;background:linear-gradient(90deg,var(--teal-2),var(--teal));z-index:100;box-shadow:0 0 20px rgba(20,184,166,.55);transition:width .25s ease}
+.nav{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(2,8,23,.74);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(14px);padding:10px 16px;border-radius:999px;z-index:120}
+.nav button{border:none;background:rgba(255,255,255,.08);color:#fff;width:42px;height:42px;border-radius:999px;font-size:24px;font-weight:700;cursor:pointer;transition:.18s}
+.nav button:hover{background:rgba(20,184,166,.18);color:#dffcf8}
+.counter{min-width:72px;text-align:center;color:rgba(255,255,255,.85);font-weight:800;font-size:16px}
+.hint{position:fixed;right:24px;bottom:28px;color:rgba(255,255,255,.38);font-size:15px;z-index:110}
+.slide-num{font-size:14px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;opacity:.78}
+.section-band{height:22vh;padding:3.3vh 5vw 2.4vh;color:white;display:flex;flex-direction:column;justify-content:center;gap:.7vh}
+.section-band h1{font-size:clamp(42px,3.8vw,70px);line-height:1.03;letter-spacing:-.03em;font-weight:900;max-width:84vw}
+.section-band p{font-size:clamp(19px,1.4vw,28px);line-height:1.25;max-width:82vw;font-weight:600;opacity:.9}
+.band-teal{background:linear-gradient(90deg,#0D9488,#0f766e)}
+.band-blue{background:linear-gradient(90deg,#1d4ed8,#2563eb)}
+.band-green{background:linear-gradient(90deg,#15803d,#16a34a)}
+.band-red{background:linear-gradient(90deg,#b91c1c,#dc2626)}
+.band-amber{background:linear-gradient(90deg,#b45309,#d97706)}
+.band-purple{background:linear-gradient(90deg,#6d28d9,#7c3aed)}
+.band-navy{background:linear-gradient(90deg,#071422,#0c1f33)}
+.content{height:78vh;padding:3.2vh 4.6vw 4vh}
+.grid-2{display:grid;grid-template-columns:41% 1fr;gap:2.6vw;height:100%;align-items:center}
+.photo-card{position:relative;height:100%;min-height:32vh;border-radius:28px;overflow:hidden;background:#dfe7ef;box-shadow:var(--shadow)}
+.photo-card img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-card.contain img{object-fit:contain;background:#f6fbfb}
+.photo-card::after{content:"";position:absolute;inset:auto 0 0 0;height:32%;background:linear-gradient(180deg,transparent,rgba(0,0,0,.10));pointer-events:none}
+.bullets{display:flex;flex-direction:column;gap:1.85vh}
+.bullet{display:grid;grid-template-columns:18px 1fr;gap:18px;align-items:start;font-size:clamp(24px,1.82vw,36px);line-height:1.16;font-weight:800;color:var(--slate)}
+.bullet::before{content:"";width:14px;height:14px;border-radius:999px;background:var(--teal);margin-top:.38em;box-shadow:0 0 0 8px rgba(13,148,136,.10)}
+.dot-blue::before{background:var(--blue);box-shadow:0 0 0 8px rgba(37,99,235,.10)}
+.dot-green::before{background:var(--green);box-shadow:0 0 0 8px rgba(22,163,74,.10)}
+.dot-red::before{background:var(--red);box-shadow:0 0 0 8px rgba(220,38,38,.10)}
+.dot-amber::before{background:var(--amber);box-shadow:0 0 0 8px rgba(217,119,6,.10)}
+.dot-purple::before{background:var(--purple);box-shadow:0 0 0 8px rgba(124,58,237,.10)}
+.callout{margin-top:1.6vh;font-size:clamp(28px,2vw,40px);line-height:1.1;font-weight:900;color:var(--teal)}
+.highlight{color:var(--teal)}
+.card{background:var(--soft);border:1px solid var(--border);border-left:10px solid var(--teal);border-radius:24px;padding:1.28vh 1.2vw;box-shadow:0 12px 24px rgba(15,23,42,.04)}
+.card h2{font-size:clamp(24px,1.78vw,35px);line-height:1.05;font-weight:900;margin-bottom:.5vh;color:var(--teal)}
+.card p{font-size:clamp(17px,1.15vw,23px);line-height:1.22;color:var(--muted);font-weight:700}
+.accent-blue{border-left-color:var(--blue)} .accent-blue h2{color:var(--blue)}
+.accent-green{border-left-color:var(--green)} .accent-green h2{color:var(--green)}
+.accent-red{border-left-color:var(--red)} .accent-red h2{color:var(--red)}
+.accent-amber{border-left-color:var(--amber)} .accent-amber h2{color:var(--amber)}
+.accent-purple{border-left-color:var(--purple)} .accent-purple h2{color:var(--purple)}
+.card-stack{display:flex;flex-direction:column;gap:1.7vh}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:1.6vh 1.1vw}
+.moment-list{display:flex;flex-direction:column;gap:1.25vh}
+.moment{display:grid;grid-template-columns:56px 1fr;gap:16px;align-items:center;padding:1vh 1vw;background:white;border:1px solid var(--border);border-radius:22px;box-shadow:0 8px 22px rgba(15,23,42,.04)}
+.moment .n{width:50px;height:50px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:white;font-size:23px;font-weight:900}
+.moment .t{font-size:clamp(22px,1.58vw,32px);line-height:1.08;font-weight:900;color:var(--slate)}
+.cover{display:grid;grid-template-columns:48% 52%;height:100%;background:linear-gradient(180deg,#041223,#071422)}
+.cover-left{padding:6.8vh 4.8vw;display:flex;flex-direction:column;justify-content:center;gap:2.3vh;position:relative;z-index:2}
+.cover-badge{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;background:linear-gradient(90deg,#0f766e,#14b8a6);color:white;font-size:clamp(14px,1.05vw,18px);font-weight:900;text-transform:uppercase;letter-spacing:.11em;padding:.8em 1.3em;width:max-content;box-shadow:0 10px 28px rgba(20,184,166,.18)}
+.cover-title{font-size:clamp(58px,5.7vw,98px);line-height:.96;font-weight:950;letter-spacing:-.05em;color:white;max-width:7ch;text-wrap:balance}
+.cover-sub{font-size:clamp(24px,1.85vw,36px);line-height:1.18;font-weight:700;color:#e5edf5;max-width:17ch}
+.cover-author{font-size:clamp(22px,1.55vw,28px);font-weight:800;color:white}
+.cover-line{width:min(220px,26vw);height:6px;border-radius:999px;background:linear-gradient(90deg,#14b8a6,transparent)}
+.cover-right{position:relative;display:grid;grid-template-rows:1.05fr .95fr;gap:2vh;padding:3.2vh 3.2vw 3.2vh 0}
+.cover-right .photo-card{min-height:0}
+.cover-gradient{position:absolute;left:-11vw;top:0;bottom:0;width:16vw;background:linear-gradient(90deg,#071422 20%,transparent);pointer-events:none;z-index:1}
+.quote{background:radial-gradient(circle at top left,#12314f,#071422 48%,#041223 100%);display:grid;grid-template-columns:52% 48%;height:100%;color:white}
+.quote-left{padding:7.5vh 5vw;display:flex;flex-direction:column;justify-content:center}
+.quote-mark{font-size:clamp(80px,7vw,130px);line-height:.7;color:#14b8a6;opacity:.5;font-weight:900}
+.quote-text{font-size:clamp(48px,4.1vw,78px);font-weight:950;line-height:1.02;letter-spacing:-.045em;max-width:10ch}
+.quote-sub{font-size:clamp(22px,1.55vw,30px);font-weight:700;color:#dffcf8;margin-top:3vh;max-width:20ch;line-height:1.22}
+.quote-right{padding:4vh 4vw 4vh 0}
+.ref-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5vw;height:100%;align-items:center}
+.ref-card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);border-radius:24px;padding:2vh 1.2vw;text-align:center;color:white;min-height:28vh;display:flex;flex-direction:column;justify-content:center;gap:1.2vh}
+.ref-icon{font-size:clamp(44px,3.4vw,72px);line-height:1}
+.ref-card h2{font-size:clamp(20px,1.45vw,30px);font-weight:900;line-height:1.05}
+.ref-card p{font-size:clamp(13px,.95vw,18px);line-height:1.25;color:#cbd5e1;font-weight:700}
+.conclusion{display:grid;grid-template-columns:48% 52%;height:100%;background:linear-gradient(180deg,#041223,#071422)}
+.conclusion-left{padding:7vh 4.8vw;display:flex;flex-direction:column;justify-content:center}
+.conclusion-title{font-size:clamp(54px,4.8vw,88px);color:white;font-weight:950;letter-spacing:-.04em;margin-bottom:3vh}
+.conclusion .bullet{color:white;font-size:clamp(24px,1.7vw,34px)}
+.conclusion-right{padding:4vh 4vw 4vh 0;display:grid;grid-template-rows:1fr 1fr;gap:2.2vh}
+.final{background:linear-gradient(160deg,#071422,#0b1f2a 60%,#0d3442);color:white;display:grid;grid-template-columns:48% 52%;height:100%}
+.final-left{padding:8vh 5vw;display:flex;flex-direction:column;justify-content:center;gap:3vh}
+.final-title{font-size:clamp(62px,5.8vw,106px);font-weight:950;letter-spacing:-.05em}
+.final-text{font-size:clamp(28px,2.1vw,40px);line-height:1.16;font-weight:800;color:#dffcf8;max-width:15ch}
+.final-name{font-size:clamp(22px,1.55vw,28px);font-weight:900}
+.final-right{padding:4vh 4vw 4vh 0;display:grid;grid-template-rows:1fr 1fr;gap:2.2vh}
+@media (max-width:980px){.cover,.grid-2,.quote,.conclusion,.final{grid-template-columns:1fr}.cover-right,.quote-right,.conclusion-right,.final-right,.photo-card{display:none}.content{padding:4vh 5vw 5vh}.section-band{height:20vh}.content{height:80vh}.hint{display:none}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<main class="stage">
+  <section class="slide active">
+    <div class="cover">
+      <div class="cover-left">
+        <div class="cover-badge">Educação continuada · UTI</div>
+        <h1 class="cover-title">Segurança do Paciente na UTI</h1>
+        <p class="cover-sub">Higienização das mãos e prevenção de infecção de corrente sanguínea</p>
+        <div class="cover-line"></div>
+        <p class="cover-author">Maysa · Enfermeira UTI</p>
+      </div>
+      <div class="cover-right">
+        <div class="cover-gradient"></div>
+        <div class="photo-card"><img src="assets/icu-paciente.png" alt="Paciente em UTI sendo monitorado por enfermeira"></div>
+        <div class="photo-card contain"><img src="assets/higienizacao-limpa.svg" alt="Ilustração de higienização correta das mãos"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="section-band band-teal">
+      <div class="slide-num">02 / 14</div>
+      <h1>Introdução</h1>
+      <p>Higienização das mãos é uma das medidas mais eficazes na prevenção das IRAS.</p>
+    </div>
+    <div class="content grid-2">
+      <div class="bullets">
+        <div class="bullet">Na UTI, pacientes críticos têm maior vulnerabilidade.</div>
+        <div class="bullet">A prevenção depende de protocolo, rotina e adesão consciente da equipe.</div>
+        <div class="bullet">A RDC 36/2013 e as diretrizes da OMS reforçam práticas seguras.</div>
+        <div class="callout">Cuidado seguro começa antes do contato com o paciente.</div>
+      </div>
+      <div class="photo-card contain"><img src="assets/higienizacao-limpa.svg" alt="Ilustração limpa sobre higienização das mãos"></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="section-band band-navy">
+      <div class="slide-num">03 / 14</div>
+      <h1>RDC 36/2013 e rotina da UTI</h1>
+      <p>Segurança do paciente precisa sair do protocolo e aparecer no comportamento diário.</p>
+    </div>
+    <div class="content grid-2">
+      <div class="photo-card"><img src="assets/procedimento-uti.png" alt="Equipe realizando cuidado assistencial na UTI"></div>
+      <div class="card-stack">
+        <div class="card"><h2>Redução de eventos adversos</h2><p>Evitar danos relacionados ao cuidado assistencial.</p></div>
+        <div class="card accent-blue"><h2>Fortalecimento da cultura de segurança</h2><p>Segurança como prática coletiva e contínua.</p></div>
+        <div class="card accent-green"><h2>Prevenção de infecções relacionadas à assistência</h2><p>Especialmente em pacientes com dispositivos invasivos.</p></div>
+        <div class="card accent-amber"><h2>Implantação de práticas seguras</h2><p>Padronização da rotina, supervisão e melhoria contínua.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="section-band band-blue">
+      <div class="slide-num">04 / 14</div>
+      <h1>Os 5 momentos da higienização das mãos</h1>
+      <p>Esses 5 pontos precisam virar reflexo da equipe.</p>
+    </div>
+    <div class="content grid-2">
+      <div class="photo-card contain"><img src="assets/higienizacao-limpa.svg" alt="Higienização das mãos com símbolo de segurança"></div>
+      <div class="moment-list">
+        <div class="moment"><div class="n" style="background:var(--teal)">1</div><div class="t">Antes de tocar o paciente</div></div>
+        <div class="moment"><div class="n" style="background:var(--blue)">2</div><div class="t">Antes de procedimento limpo ou asséptico</div></div>
+        <div class="moment"><div class="n" style="background:var(--amber)">3</div><div class="t">Após risco de exposição a fluidos</div></div>
+        <div class="moment"><div class="n" style="background:var(--green)">4</div><div class="t">Após tocar o paciente</div></div>
+        <div class="moment"><div class="n" style="background:var(--purple)">5</div><div class="t">Após tocar superfícies próximas</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="section-band band-blue">
+      <div class="slide-num">05 / 14</div>
+      <h1>Momentos 1 e 2</h1>
+      <p>Antes do cuidado: proteção direta ao paciente.</p>
+    </div>
+    <div class="content grid-2">
+      <div class="photo-card"><img src="assets/procedimento-uti.png" alt="Equipe realizando procedimento no paciente em UTI"></div>
+      <div class="card-stack">
+        <div class="card"><h2>1. Antes de tocar o paciente</h2><p>Sinais vitais, exame físico, mobilização e ajuste de dispositivos.</p></div>
+        <div class="card accent-blue"><h2>2. Antes de procedimento asséptico</h2><p>Cateter venoso central, medicação IV, curativo e aspiração traqueal.</p></div>
+        <div class="callout" style="color:var(--blue)">Pergunta-chave: minhas mãos estão seguras antes de chegar no paciente?</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="section-band band-green">
+      <div class="slide-num">06 / 14</div>
+      <h1>Momentos 3, 4 e 5</h1>
+      <p>Depois do contato: proteger o profissional, o ambiente e o próximo paciente.</p>
+    </div>
+    <div class="content grid-2">
+      <div class="photo-card"><img src="assets/contaminacao-cruzada.png" alt="Ilustração de contaminação cruzada no ambiente da UTI"></div>
+      <div class="card-stack">
+        <div class="card accent-amber"><h2>3. Após risco de fluidos</h2><p>Sangue, secreções, urina, fezes, vômito, drenos e materiais contaminados.</p></div>
+        <div class="card accent-green"><h2>4. Após tocar o paciente</h2><p>Evita levar microrganismos do paciente para outros locais.</p></div>
+        <div class="card accent-purple"><h2>5. Após superfícies próximas</h2><p>Leito, bomba, monitor, ventilador, mesa auxiliar e suporte de soro.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="section-band band-red">
+      <div class="slide-num">07 / 14</div>
+      <h1>Impacto das falhas na higiene das mãos</h1>
+      <p>Uma falha pequena pode gerar consequências graves no paciente crítico.</p>
+    </div>
+    <div class="content grid-2">
+      <div class="photo-card"><img src="assets/contaminacao-cruzada.png" alt="Ciclo de transmissão de microrganismos"></div>
+      <div class="bullets">
+        <div class="bullet dot-red">Infecção de corrente sanguínea e contaminação cruzada.</div>
+        <div class="bullet dot-red">Sepse e aumento de eventos adversos.</div>
+        <div class="bullet dot-red">Maior tempo de internação e ventilação mecânica.</div>
+        <div class="bullet dot-red">Uso prolongado de antibióticos.</div>
+        <div class="bullet dot-red">Aumento da mortalidade em pacientes críticos.</div>
+        <div class="callout" style="color:var(--red)">Também compromete a cultura de segurança da equipe.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="quote">
+      <div class="quote-left">
+        <div class="quote-mark">“</div>
+        <div class="quote-text">Segurança do paciente deve estar acima da pressa assistencial.</div>
+        <div class="quote-sub">Na UTI, fazer rápido não pode ser mais importante do que fazer seguro.</div>
+      </div>
+      <div class="quote-right">
+        <div class="photo-card"><img src="assets/icu-paciente.png" alt="Paciente em leito de UTI"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="section-band band-amber">
+      <div class="slide-num">09 / 14</div>
+      <h1>Gatilhos que favorecem falhas</h1>
+      <p>O problema nem sempre é conhecimento. Muitas vezes é rotina mal conduzida.</p>
+    </div>
+    <div class="content grid-2">
+      <div class="photo-card"><img src="assets/treinamento-equipe.png" alt="Profissional orientando equipe de saúde"></div>
+      <div style="display:flex;flex-direction:column;gap:2vh">
+        <div class="kpis">
+          <div class="card accent-amber"><h2>Sobrecarga</h2><p>Múltiplas demandas e pouco tempo.</p></div>
+          <div class="card"><h2>Automatização</h2><p>Rotina no piloto automático.</p></div>
+          <div class="card accent-red"><h2>Interrupções</h2><p>Quebra da sequência correta durante procedimentos.</p></div>
+          <div class="card accent-purple"><h2>Pressa</h2><p>Quando rapidez passa na frente da técnica.</p></div>
+        </div>
+        <div class="callout" style="color:var(--red)">Impacto real: aumento das IRAS, custos, sobrecarga e eventos adversos.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="section-band band-teal">
+      <div class="slide-num">10 / 14</div>
+      <h1>Soluções práticas segundo a OMS</h1>
+      <p>Adesão melhora quando a segurança é lembrada, medida e reforçada.</p>
+    </div>
+    <div class="content grid-2">
+      <div class="photo-card contain"><img src="assets/higienizacao-limpa.svg" alt="Higienização das mãos e segurança"></div>
+      <div class="bullets">
+        <div class="bullet">Estratégias visuais e reforço contínuo.</div>
+        <div class="bullet">Auditorias educativas.</div>
+        <div class="bullet">Feedback imediato.</div>
+        <div class="bullet">Incentivo à cultura ativa de segurança.</div>
+        <div class="bullet">Reforço constante dos 5 momentos.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="section-band band-red">
+      <div class="slide-num">11 / 14</div>
+      <h1>Prevenção de infecção de corrente sanguínea</h1>
+      <p>A prevenção depende de constância em cada manipulação do cateter.</p>
+    </div>
+    <div class="content grid-2">
+      <div style="display:grid;grid-template-rows:1fr 1fr;gap:2vh;height:100%">
+        <div class="photo-card"><img src="assets/cateter.png" alt="Manipulação cuidadosa de cateter em campo estéril"></div>
+        <div class="photo-card"><img src="assets/antt.png" alt="Técnica asséptica com não toque em partes críticas"></div>
+      </div>
+      <div class="bullets">
+        <div class="bullet dot-red">Higienização correta das mãos.</div>
+        <div class="bullet dot-red">Técnica asséptica.</div>
+        <div class="bullet dot-red">Desinfecção de conexões.</div>
+        <div class="bullet dot-red">Manipulação segura do cateter.</div>
+        <div class="bullet dot-red">Avaliação diária da necessidade do dispositivo.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="section-band band-purple">
+      <div class="slide-num">12 / 14</div>
+      <h1>Técnica ANTT</h1>
+      <p>Objetivo: evitar a contaminação de partes críticas.</p>
+    </div>
+    <div class="content grid-2">
+      <div class="photo-card"><img src="assets/antt.png" alt="Técnica ANTT com áreas críticas sinalizadas"></div>
+      <div class="card-stack">
+        <div class="card accent-purple"><h2>Não tocar áreas críticas</h2><p>Conectores, pontas de equipos, agulhas e campos limpos.</p></div>
+        <div class="card accent-blue"><h2>Manter campo limpo</h2><p>Organização reduz risco de contaminação.</p></div>
+        <div class="card accent-green"><h2>Reduzir contaminação cruzada</h2><p>Protege paciente, profissional e ambiente.</p></div>
+        <div class="card accent-amber"><h2>Manipulação consciente e segura</h2><p>Reconhecer as partes críticas antes de iniciar.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="section-band band-teal">
+      <div class="slide-num">13 / 14</div>
+      <h1>Treinamento e papel do enfermeiro líder</h1>
+      <p>Segurança do paciente depende de repetição, exemplo e correção diária.</p>
+    </div>
+    <div class="content grid-2">
+      <div class="photo-card"><img src="assets/treinamento-equipe.png" alt="Treinamento da equipe de saúde na UTI"></div>
+      <div class="card-stack">
+        <div class="card"><h2>Treinamento da equipe</h2><p>Treinamento rápido no plantão, demonstração prática, simulação, casos reais e checklist assistencial.</p></div>
+        <div class="card accent-green"><h2>Papel do enfermeiro líder</h2><p>Construção da cultura de segurança, educação continuada, supervisão técnica e monitoramento da adesão.</p></div>
+        <div class="callout">O líder ensina pelo exemplo.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="conclusion">
+      <div class="conclusion-left">
+        <h1 class="conclusion-title">Conclusão</h1>
+        <div class="bullets">
+          <div class="bullet">Segurança do paciente não depende apenas de conhecimento técnico.</div>
+          <div class="bullet dot-blue">Pequenas falhas podem gerar grandes impactos.</div>
+          <div class="bullet dot-green">Higienização das mãos é simples, essencial e salva vidas.</div>
+          <div class="bullet dot-purple">A cultura de segurança é construída todos os dias.</div>
+        </div>
+      </div>
+      <div class="conclusion-right">
+        <div class="photo-card"><img src="assets/equipe-unida.png" alt="Equipe de saúde unida"></div>
+        <div class="photo-card contain"><img src="assets/higienizacao-limpa.svg" alt="Higienização das mãos salva vidas"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="final">
+      <div class="final-left">
+        <div class="cover-badge">Referências</div>
+        <h1 class="final-title">Obrigada!</h1>
+        <p class="final-text">Segurança do paciente começa nas mãos de cada profissional.</p>
+        <p class="final-name">Maysa<br>Enfermeira UTI</p>
+      </div>
+      <div style="padding:8vh 4vw 8vh 0;display:flex;align-items:center">
+        <div class="ref-grid">
+          <div class="ref-card"><div class="ref-icon">🌐</div><h2>OMS</h2><p>Diretrizes de higienização das mãos e 5 momentos.</p></div>
+          <div class="ref-card"><div class="ref-icon">🏥</div><h2>ANVISA</h2><p>Segurança do paciente e prevenção de IRAS.</p></div>
+          <div class="ref-card"><div class="ref-icon">📄</div><h2>RDC 36/2013</h2><p>Ações para segurança do paciente em serviços de saúde.</p></div>
+          <div class="ref-card"><div class="ref-icon">🖐️</div><h2>ASAP/ANTT</h2><p>Aseptic Non Touch Technique.</p></div>
+          <div class="ref-card"><div class="ref-icon">🛡️</div><h2>PNSP</h2><p>Programa Nacional de Segurança do Paciente.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="nav"><button onclick="prevSlide()" aria-label="Anterior">‹</button><div class="counter" id="counter">1 / 14</div><button onclick="nextSlide()" aria-label="Próximo">›</button></div>
+<div class="hint">Use ← → ou Espaço · F = tela cheia</div>
+<script>
+const slides = [...document.querySelectorAll('.slide')];
+const progress = document.getElementById('progress');
+const counter = document.getElementById('counter');
+let current = 0;
+function showSlide(index){
+  current = Math.max(0, Math.min(index, slides.length - 1));
+  slides.forEach((slide, i) => slide.classList.toggle('active', i === current));
+  progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+  counter.textContent = `${current + 1} / ${slides.length}`;
+  const url = new URL(window.location.href);
+  url.hash = `slide-${current+1}`;
+  history.replaceState(null, '', url);
+}
+function nextSlide(){ showSlide(current+1); }
+function prevSlide(){ showSlide(current-1); }
+function toggleFullscreen(){
+  if(!document.fullscreenElement){ document.documentElement.requestFullscreen?.(); }
+  else { document.exitFullscreen?.(); }
+}
+document.addEventListener('keydown', e => {
+  if(['ArrowRight','PageDown',' '].includes(e.key)){ e.preventDefault(); nextSlide(); }
+  if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){ e.preventDefault(); prevSlide(); }
+  if(e.key.toLowerCase() === 'f'){ e.preventDefault(); toggleFullscreen(); }
+  if(e.key === 'Home'){ showSlide(0); }
+  if(e.key === 'End'){ showSlide(slides.length-1); }
+});
+const match = location.hash.match(/slide-(\d+)/); if(match) showSlide(Number(match[1])-1); else showSlide(0);
+</script>
+</body>
+</html>
